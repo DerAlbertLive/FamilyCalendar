@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 using System.Linq;
 using FamilyCalendar.Web.Configuration;
 using Microsoft.Extensions.Options;
-using Microsoft.Graph;
+using Microsoft.Kiota.Abstractions.Authentication;
 
 namespace FamilyCalendar.Web.MSGraph
 {

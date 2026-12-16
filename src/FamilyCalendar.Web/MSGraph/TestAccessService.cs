@@ -25,10 +25,11 @@ namespace FamilyCalendar.Web.MSGraph
                 var account = _optionsAccessor.Value.Accounts.First();
                 var serviceClient = new GraphServiceClient(new AccountAuthenticationProvider(account, _optionsAccessor));
 
-                var events = await serviceClient.Me.Events.Request()
-                    .Select("subject,organizer,start,end")
-                    .OrderBy("createdDateTime DESC")
-                    .GetAsync();
+                var events = await serviceClient.Me.Events.GetAsync(config =>
+                {
+                    config.QueryParameters.Select = new[] { "subject", "organizer", "start", "end" };
+                    config.QueryParameters.Orderby = new[] { "createdDateTime DESC" };
+                });
             }
             catch (Exception e)
             {

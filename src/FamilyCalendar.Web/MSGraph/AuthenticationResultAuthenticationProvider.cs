@@ -1,8 +1,9 @@
-﻿using System.Net.Http;
-using System.Net.Http.Headers;
+﻿using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Graph;
 using Microsoft.Identity.Client;
+using Microsoft.Kiota.Abstractions;
+using Microsoft.Kiota.Abstractions.Authentication;
 
 namespace FamilyCalendar.Web.MSGraph
 {
@@ -15,10 +16,9 @@ namespace FamilyCalendar.Web.MSGraph
             _authResult = authResult;
         }
 
-        public Task AuthenticateRequestAsync(HttpRequestMessage request)
+        public Task AuthenticateRequestAsync(RequestInformation request, Dictionary<string, object> additionalAuthenticationContext = null, CancellationToken cancellationToken = default)
         {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", _authResult.AccessToken);
+            request.Headers.Add("Authorization", $"Bearer {_authResult.AccessToken}");
             return Task.CompletedTask;
         }
     }
