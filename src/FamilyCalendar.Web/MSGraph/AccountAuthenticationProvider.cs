@@ -1,12 +1,13 @@
 ﻿using System;
-using System.Net.Http;
-using System.Net.Http.Headers;
+using System.Collections.Generic;
 using System.Security;
+using System.Threading;
 using System.Threading.Tasks;
 using FamilyCalendar.Web.Configuration;
 using Microsoft.Extensions.Options;
-using Microsoft.Graph;
 using Microsoft.Identity.Client;
+using Microsoft.Kiota.Abstractions;
+using Microsoft.Kiota.Abstractions.Authentication;
 
 namespace FamilyCalendar.Web.MSGraph
 {
@@ -22,22 +23,24 @@ namespace FamilyCalendar.Web.MSGraph
             _optionsAccessor = optionsAccessor;
         }
 
-        public async Task AuthenticateRequestAsync(HttpRequestMessage request)
+        public async Task AuthenticateRequestAsync(RequestInformation request, Dictionary<string, object> additionalAuthenticationContext = null, CancellationToken cancellationToken = default)
         {
             if (!AccessTokenValid())
             {
                 _authResult = await AcquireAuthenticationAsync();
             }
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _authResult.AccessToken);
+            request.Headers.Add("Authorization", $"Bearer {_authResult.AccessToken}");
         }
 
         private async Task<AuthenticationResult> AcquireAuthenticationAsync()
         {
             var authority = $"https://login.microsoftonline.com/{_options.Tenant}/";
-            var app = new PublicClientApplication(_optionsAccessor.Value.ClientId, authority);
+            var app = PublicClientApplicationBuilder.Create(_optionsAccessor.Value.ClientId)
+                .WithAuthority(authority)
+                .Build();
             string[] scopes = { "user.read", "calendars.read" };
             var password = GetSecureString(_options.Password);
-            var authentication = await app.AcquireTokenByUsernamePasswordAsync(scopes, _options.Username, password);
+            var authentication = await app.AcquireTokenByUsernamePassword(scopes, _options.Username, password).ExecuteAsync();
             return authentication;
         }
 
